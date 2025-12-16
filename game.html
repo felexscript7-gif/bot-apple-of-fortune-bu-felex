@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Apple of Fortune</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  font-family:system-ui, Arial, sans-serif;
+  background:radial-gradient(circle at top,#1f2933 0%,#020617 45%,#020617 100%);
+  color:#e5e7eb;
+  display:flex;
+  justify-content:center;
+}
+.container{
+  width:95%;
+  max-width:430px;
+  margin:14px 0;
+  text-align:center;
+}
+.top{
+  display:flex;
+  justify-content:space-between;
+  font-size:13px;
+  opacity:.9;
+  margin-bottom:8px;
+}
+.warning{
+  background:linear-gradient(135deg,#7f1d1d,#991b1b);
+  color:#fee2e2;
+  padding:10px;
+  border-radius:10px;
+  font-weight:600;
+  margin-bottom:12px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:60px repeat(5,1fr);
+  gap:6px;
+}
+.mult{
+  background:linear-gradient(180deg,#0f172a,#020617);
+  border:1px solid #1e293b;
+  border-radius:10px;
+  padding:8px 4px;
+  font-size:13px;
+}
+.cell{
+  background:linear-gradient(180deg,#020617,#000);
+  border-radius:10px;
+  padding:12px 0;
+  font-size:20px;
+  box-shadow: inset 0 0 10px rgba(0,0,0,.8);
+}
+.buttons{margin-top:14px;}
+button{
+  padding:11px 16px;
+  border:none;
+  border-radius:10px;
+  margin:5px;
+  font-weight:700;
+}
+.show{
+  background:linear-gradient(135deg,#22c55e,#16a34a);
+  color:#022c22;
+}
+.reset{
+  background:linear-gradient(135deg,#ef4444,#b91c1c);
+  color:#fff;
+}
+.message{
+  margin-top:10px;
+  font-weight:600;
+  min-height:18px;
+}
+input{
+  padding:10px;
+  border-radius:8px;
+  border:none;
+  width:85%;
+  margin-top:10px;
+  background:#020617;
+  color:#e5e7eb;
+}
+
+/* أنيميشن التفاحة */
+@keyframes reveal{
+  0%{transform:scale(.6);opacity:0;box-shadow:none;}
+  60%{transform:scale(1.2);opacity:1;}
+  100%{transform:scale(1);box-shadow:0 0 18px gold;}
+}
+.apple{animation:reveal .45s ease-out;}
+
+footer{
+  margin-top:20px;
+  font-size:13px;
+  opacity:.95;
+}
+.socials{
+  display:flex;
+  justify-content:space-between;
+  margin-top:6px;
+}
+.social{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.icon{width:18px;height:18px;}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <div class="top">
+    <div>👥 Users: <span id="users"></span></div>
+    <div>🎯 Attempts: <span id="attempts">64</span></div>
+  </div>
+
+  <div class="warning">
+    ⚠️ تأكد من إستخدامك للكود برومو <b>FELEX207</b>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div id="idBox" style="display:none;">
+    <input id="userId" placeholder="Enter your ID">
+  </div>
+
+  <div class="buttons">
+    <button class="show" onclick="handleShow()">SHOW NOW</button>
+    <button class="reset" onclick="startOver()">Start Over</button>
+  </div>
+
+  <!-- صندوق التأكيد -->
+  <div id="confirmBox" style="display:none;margin-top:10px;">
+    <button class="show" onclick="confirmYes()">نعم</button>
+    <button class="reset" onclick="confirmNo()">ليس بعد</button>
+  </div>
+
+  <div class="message" id="msg"></div>
+
+  <footer>
+    Powered By FELEX
+    <div class="socials">
+      <div class="social">
+        <svg class="icon" viewBox="0 0 24 24" fill="#e1306c">
+          <path d="M7 2h10a5 5 0 015 5v10a5 5 0 01-5 5H7a5 5 0 01-5-5V7a5 5 0 015-5z"/>
+        </svg>
+        <span>@felex_script7</span>
+      </div>
+      <div class="social">
+        <svg class="icon" viewBox="0 0 24 24" fill="#2aabee">
+          <path d="M9.7 15.6l-.4 4.2c.6 0 .8-.3 1.1-.6l2.7-2.6 5.6 4.1c1 .6 1.7.3 2-.9l3.6-16.8c.4-1.6-.6-2.3-1.6-1.9L1.7 9.6c-1.6.6-1.6 1.5-.3 1.9z"/>
+        </svg>
+        <span>@felex_script7</span>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+/* صوت رسمي */
+const ctx=new (window.AudioContext||window.webkitAudioContext)();
+function clickSound(){
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type="square";o.frequency.value=600;g.gain.value=.05;
+  o.connect(g).connect(ctx.destination);
+  o.start();o.stop(ctx.currentTime+.05);
+}
+function appleSound(){
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type="sine";o.frequency.value=900;g.gain.value=.08;
+  o.connect(g).connect(ctx.destination);
+  o.start();o.stop(ctx.currentTime+.15);
+}
+
+/* منطق اللعبة */
+const multipliers=["69.93","27.97","11.18","6.71","4.02","2.41","1.93","1.54","1.23"];
+let attempts=64, waitingId=false;
+
+const grid=document.getElementById("grid");
+const msg=document.getElementById("msg");
+
+function buildGrid(){
+  grid.innerHTML="";
+  multipliers.forEach(m=>{
+    const md=document.createElement("div");
+    md.className="mult"; md.textContent="x"+m;
+    grid.appendChild(md);
+    for(let i=0;i<5;i++){
+      const c=document.createElement("div");
+      c.className="cell"; c.textContent="🐍";
+      grid.appendChild(c);
+    }
+  });
+}
+
+function handleShow(){
+  clickSound();
+  if(attempts<=0){
+    msg.textContent="❌ نفذت منك عدد محاولاتك";
+    msg.style.color="#fca5a5";return;
+  }
+  if(!waitingId){
+    document.getElementById("idBox").style.display="block";
+    msg.textContent="🔐 أدخل ID حسابك";
+    msg.style.color="#fde68a";
+    waitingId=true;return;
+  }
+  const id=document.getElementById("userId").value.trim();
+  if(!/^\d{9,10}$/.test(id)){
+    msg.textContent="❌ ID غير صالح أو غير مرتبط بالكود";
+    msg.style.color="#fca5a5";return;
+  }
+
+  waitingId=false;
+  document.getElementById("idBox").style.display="none";
+  document.getElementById("userId").value="";
+  attempts--;
+  document.getElementById("attempts").textContent=attempts;
+
+  document.querySelectorAll(".cell").forEach(c=>c.textContent="🐍");
+
+  setTimeout(()=>{
+    document.querySelectorAll(".mult").forEach(m=>{
+      let cells=[],n=m.nextElementSibling;
+      for(let i=0;i<5;i++){cells.push(n);n=n.nextElementSibling;}
+      const ch=cells[Math.floor(Math.random()*5)];
+      ch.textContent="🍎";
+      ch.classList.add("apple");
+      appleSound();
+      setTimeout(()=>ch.classList.remove("apple"),500);
+    });
+  },400);
+
+  msg.textContent="✅ ID مقبول – تم التحقق";
+  msg.style.color="#86efac";
+}
+
+function startOver(){
+  msg.textContent="❓ هل قمت من إنهاء رهانك الأخير داخل اللعبة؟";
+  msg.style.color="#fde68a";
+  document.getElementById("confirmBox").style.display="block";
+}
+
+function confirmYes(){
+  document.getElementById("confirmBox").style.display="none";
+  document.querySelectorAll(".cell").forEach(c=>c.textContent="🐍");
+  msg.textContent="✅ يمكنك المتابعة والضغط على SHOW NOW";
+  msg.style.color="#86efac";
+}
+
+function confirmNo(){
+  document.getElementById("confirmBox").style.display="none";
+  msg.textContent="⏳ أكمل رهانك ثم أعد المحاولة";
+  msg.style.color="#fde68a";
+}
+
+/* المستخدمون 50–70 */
+function usersUpdate(){
+  document.getElementById("users").textContent=
+    Math.floor(Math.random()*21)+50;
+}
+setInterval(usersUpdate,3000);
+
+buildGrid();
+usersUpdate();
+</script>
+
+</body>
+</html>
